@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LE OPERAZIONI – GAIA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap');
+
+  :root {
+    --cream: #FFF8EE;
+    --purple: #6B48FF;
+    --purple-light: #EDE8FF;
+    --green: #2ECC71;
+    --green-light: #DFFBEC;
+    --red: #E74C3C;
+    --red-light: #FDECEA;
+    --yellow: #F4B942;
+    --yellow-light: #FFF4D6;
+    --blue: #3498DB;
+    --blue-light: #EAF4FD;
+    --dark: #1A1035;
+    --radius: 24px;
+    --shadow: 0 8px 32px rgba(107,72,255,0.13), 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 40px;
+    background-image: radial-gradient(circle at 20% 20%, #EDE8FF 0%, transparent 40%),
+                      radial-gradient(circle at 80% 80%, #FFF4D6 0%, transparent 40%);
+  }
+
+  .header { text-align: center; margin-bottom: 20px; }
+  .header-emoji { font-size: 44px; display: block; margin-bottom: 4px; }
+  .header h1 { font-family: 'Fredoka One', cursive; font-size: 26px; color: var(--purple); letter-spacing: 1px; }
+  .header p { font-size: 11px; color: #AAA; margin-top: 3px; font-weight: 800; letter-spacing: 1px; }
+
+  /* ══ SCHERMATA SCELTA ══ */
+  #screen-choose { width: 100%; max-width: 460px; }
+  .choose-title { font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--dark); text-align: center; margin-bottom: 16px; }
+
+  .op-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .op-btn {
+    padding: 28px 16px;
+    border: 3px solid #E0D8FF;
+    border-radius: var(--radius);
+    background: white;
+    cursor: pointer;
+    transition: all 0.18s;
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
+    align-items: center; gap: 10px;
+  }
+  .op-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(107,72,255,0.18); }
+  .op-btn:active { transform: scale(0.97); }
+  .op-btn.add:hover, .op-btn.add.active  { border-color: var(--green);  background: var(--green-light); }
+  .op-btn.sub:hover, .op-btn.sub.active  { border-color: var(--red);    background: var(--red-light); }
+  .op-btn.mul:hover, .op-btn.mul.active  { border-color: var(--purple); background: var(--purple-light); }
+  .op-btn.div:hover, .op-btn.div.active  { border-color: var(--blue);   background: var(--blue-light); }
+  .op-symbol { font-size: 52px; line-height: 1; }
+  .op-name { font-family: 'Fredoka One', cursive; font-size: 18px; color: var(--dark); }
+  .op-desc { font-size: 11px; color: #999; font-weight: 800; }
+
+  /* ══ SCHERMATA GIOCO ══ */
+  #screen-game { width: 100%; max-width: 500px; display: none; flex-direction: column; align-items: center; }
+
+  .back-btn {
+    align-self: flex-start; background: none; border: 2px solid #E0D8FF;
+    border-radius: 999px; padding: 6px 16px; font-size: 13px; font-weight: 800;
+    color: #999; cursor: pointer; margin-bottom: 14px; transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--purple); color: var(--purple); }
+
+  .op-active-label {
+    font-family: 'Fredoka One', cursive; font-size: 20px;
+    color: var(--purple); margin-bottom: 16px; text-align: center;
+  }
+
+  /* CARTE OPERAZIONE */
+  .operation-area {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; width: 100%; margin-bottom: 18px;
+  }
+
+  .num-card {
+    flex: 1; max-width: 150px;
+    background: white; border-radius: var(--radius);
+    border: 4px solid var(--purple);
+    box-shadow: var(--shadow);
+    padding: 20px 10px 14px;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 10px;
+    min-height: 160px; justify-content: center;
+    transition: border-color 0.3s;
+  }
+  .num-card.correct-card { border-color: var(--green); background: var(--green-light); }
+  .num-card.wrong-card   { border-color: var(--red);   background: var(--red-light); }
+
+  .num-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: 56px; color: var(--dark);
+    line-height: 1; text-align: center;
+  }
+  .num-display.medium { font-size: 44px; }
+  .num-display.small  { font-size: 34px; }
+
+  .btn-card-audio {
+    padding: 8px 16px; border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--purple), #A78BFA);
+    color: white; font-family: 'Fredoka One', cursive;
+    font-size: 14px; cursor: pointer;
+    transition: transform 0.12s;
+    box-shadow: 0 3px 10px rgba(107,72,255,0.25);
+  }
+  .btn-card-audio:hover { transform: translateY(-1px); }
+  .btn-card-audio:active { transform: scale(0.97); }
+
+  .op-sign {
+    font-family: 'Fredoka One', cursive;
+    font-size: 52px; color: var(--dark);
+    flex-shrink: 0; text-align: center;
+    width: 50px;
+  }
+
+  /* CAMPO RISULTATO */
+  .result-area {
+    width: 100%; background: white;
+    border-radius: var(--radius); border: 3px solid #E0D8FF;
+    padding: 18px 18px 16px; box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .result-label {
+    font-family: 'Fredoka One', cursive; font-size: 16px;
+    color: var(--dark); margin-bottom: 12px; text-align: center;
+  }
+  .result-input-row { display: flex; gap: 10px; align-items: center; }
+  .result-input {
+    flex: 1; padding: 14px 16px;
+    border: 3px solid #E0D8FF; border-radius: var(--radius);
+    font-family: 'Fredoka One', cursive; font-size: 32px;
+    color: var(--dark); text-align: center; outline: none;
+    transition: border-color 0.2s;
+  }
+  .result-input:focus { border-color: var(--purple); }
+  .result-input.correct-input { border-color: var(--green); background: var(--green-light); }
+  .result-input.wrong-input   { border-color: var(--red);   background: var(--red-light); }
+
+  .btn-check {
+    padding: 14px 18px; border: none; border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--purple), #A78BFA);
+    color: white; font-family: 'Fredoka One', cursive;
+    font-size: 18px; cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(107,72,255,0.25);
+    transition: transform 0.12s;
+  }
+  .btn-check:hover { transform: translateY(-2px); }
+  .btn-check:active { transform: scale(0.97); }
+
+  /* FEEDBACK */
+  .feedback-box {
+    width: 100%; min-height: 58px; border-radius: var(--radius);
+    padding: 14px 18px; font-family: 'Fredoka One', cursive;
+    font-size: 18px; font-weight: 800; text-align: center;
+    margin-bottom: 14px; display: none;
+    align-items: center; justify-content: center; gap: 10px;
+  }
+  .feedback-box.correct { display: flex; background: var(--green-light); border: 3px solid var(--green); color: #1a7a45; animation: popIn .3s cubic-bezier(.68,-0.55,.27,1.55); }
+  .feedback-box.wrong   { display: flex; background: var(--red-light);   border: 3px solid var(--red);   color: #922b21; animation: popIn .3s cubic-bezier(.68,-0.55,.27,1.55); }
+  @keyframes popIn { 0%{transform:scale(0.85);opacity:0} 100%{transform:scale(1);opacity:1} }
+
+  /* BOTTONI AZIONE */
+  .game-actions { display: flex; gap: 12px; width: 100%; }
+  .btn-action {
+    flex: 1; padding: 15px; border: none; border-radius: var(--radius);
+    font-family: 'Fredoka One', cursive; font-size: 17px; cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-action:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+  .btn-action:active { transform: scale(0.97); }
+  .btn-new   { background: linear-gradient(135deg, var(--green), #27AE60); color: white; }
+  .btn-audio-all { background: linear-gradient(135deg, var(--purple), #A78BFA); color: white; }
+
+  .footer { margin-top: 28px; font-size: 11px; color: #CCC; font-weight: 800; letter-spacing: 1px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-emoji">🧮</span>
+  <h1>LE OPERAZIONI</h1>
+  <p>CREATO DA CHIARA ACCORDINI</p>
+</div>
+
+<!-- ══ SCELTA OPERAZIONE ══ -->
+<div id="screen-choose">
+  <div class="choose-title">SCEGLI L'OPERAZIONE ✏️</div>
+  <div class="op-grid">
+    <button class="op-btn add" onclick="startOp('add')">
+      <span class="op-symbol">➕</span>
+      <span class="op-name">ADDIZIONE</span>
+      <span class="op-desc">0 – 999</span>
+    </button>
+    <button class="op-btn sub" onclick="startOp('sub')">
+      <span class="op-symbol">➖</span>
+      <span class="op-name">SOTTRAZIONE</span>
+      <span class="op-desc">0 – 999</span>
+    </button>
+    <button class="op-btn mul" onclick="startOp('mul')">
+      <span class="op-symbol">✖️</span>
+      <span class="op-name">MOLTIPLICAZIONE</span>
+      <span class="op-desc">0 – 999</span>
+    </button>
+    <button class="op-btn div" onclick="startOp('div')">
+      <span class="op-symbol">➗</span>
+      <span class="op-name">DIVISIONE</span>
+      <span class="op-desc">SOLO ESATTE</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══ GIOCO ══ -->
+<div id="screen-game">
+
+  <button class="back-btn" onclick="goChoose()">← CAMBIA OPERAZIONE</button>
+  <div class="op-active-label" id="op-active-label"></div>
+
+  <!-- Le due carte -->
+  <div class="operation-area">
+    <div class="num-card" id="card-a">
+      <div class="num-display" id="num-a">—</div>
+      <button class="btn-card-audio" onclick="speakNumber('a')">🔊 ASCOLTA</button>
+    </div>
+    <div class="op-sign" id="op-sign">+</div>
+    <div class="num-card" id="card-b">
+      <div class="num-display" id="num-b">—</div>
+      <button class="btn-card-audio" onclick="speakNumber('b')">🔊 ASCOLTA</button>
+    </div>
+  </div>
+
+  <!-- Campo risultato -->
+  <div class="result-area">
+    <div class="result-label">✏️ SCRIVI IL RISULTATO</div>
+    <div class="result-input-row">
+      <input class="result-input" type="number" id="result-input"
+        placeholder="?"
+        onkeydown="if(event.key==='Enter') checkResult()">
+      <button class="btn-check" onclick="checkResult()">✔</button>
+    </div>
+  </div>
+
+  <!-- Feedback -->
+  <div class="feedback-box" id="feedback-box">
+    <span id="feedback-emoji"></span>
+    <span id="feedback-text"></span>
+  </div>
+
+  <!-- Azioni -->
+  <div class="game-actions">
+    <button class="btn-action btn-audio-all" onclick="speakAll()">🔊 LEGGI TUTTO</button>
+    <button class="btn-action btn-new" onclick="newCards()">🃏 NUOVE CARTE</button>
+  </div>
+
+</div>
+
+<div class="footer">LE QUATTRO OPERAZIONI</div>
+
+<script>
+// ══════════════════════════════════
+// NUMERI IN ITALIANO
+// ══════════════════════════════════
+function numberToItalian(n) {
+  if(n === 0)    return 'ZERO';
+  if(n === 1000) return 'MILLE';
+  if(n === 100)  return 'CENTO';
+
+  const ones = ['','UNO','DUE','TRE','QUATTRO','CINQUE','SEI','SETTE','OTTO','NOVE',
+                 'DIECI','UNDICI','DODICI','TREDICI','QUATTORDICI','QUINDICI','SEDICI',
+                 'DICIASSETTE','DICIOTTO','DICIANNOVE'];
+  const tens = ['','','VENTI','TRENTA','QUARANTA','CINQUANTA','SESSANTA','SETTANTA','OTTANTA','NOVANTA'];
+
+  function below100(x) {
+    if(x === 0) return '';
+    if(x <= 19) return ones[x];
+    const t = Math.floor(x/10), o = x%10;
+    if(o === 0) return tens[t];
+    const base = tens[t], suffix = ones[o];
+    if(suffix[0]==='U'||suffix[0]==='O') return base.slice(0,-1)+suffix;
+    return base+suffix;
+  }
+
+  function below1000(x) {
+    if(x === 0) return '';
+    if(x < 100) return below100(x);
+    const h = Math.floor(x/100), rest = x%100;
+    const hStr = h===1 ? 'CENTO' : ones[h]+'CENTO';
+    return rest===0 ? hStr : hStr+below100(rest);
+  }
+
+  if(n < 1000) return below1000(n);
+
+  const thousands = Math.floor(n/1000);
+  const rest = n % 1000;
+  const tStr = thousands===1 ? 'MILLE' : below1000(thousands)+'MILA';
+  return rest===0 ? tStr : tStr+below1000(rest);
+}
+
+const OP_LABELS = {
+  add: '➕ ADDIZIONE',
+  sub: '➖ SOTTRAZIONE',
+  mul: '✖️ MOLTIPLICAZIONE',
+  div: '➗ DIVISIONE',
+};
+const OP_SIGNS = { add:'+', sub:'−', mul:'×', div:'÷' };
+
+const speechOK = 'speechSynthesis' in window;
+
+let currentOp = null;
+let numA = 0, numB = 0, correctResult = 0;
+
+// ══════════════════════════════════
+// NAVIGAZIONE
+// ══════════════════════════════════
+function goChoose(){
+  speechOK && window.speechSynthesis.cancel();
+  document.getElementById('screen-choose').style.display='block';
+  document.getElementById('screen-game').style.display='none';
+}
+
+function startOp(op){
+  currentOp = op;
+  document.getElementById('screen-choose').style.display='none';
+  document.getElementById('screen-game').style.display='flex';
+  document.getElementById('op-active-label').textContent = OP_LABELS[op];
+  document.getElementById('op-sign').textContent = OP_SIGNS[op];
+  newCards();
+}
+
+// ══════════════════════════════════
+// GENERAZIONE NUMERI
+// ══════════════════════════════════
+function rnd(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+function generatePair(op){
+  let a, b, result;
+  let attempts = 0;
+  do {
+    attempts++;
+    if(op === 'add'){
+      a = rnd(0, 999);
+      b = rnd(0, 999 - a);
+      result = a + b;
+    } else if(op === 'sub'){
+      a = rnd(1, 999);
+      b = rnd(0, a); // b <= a → risultato sempre >= 0
+      result = a - b;
+    } else if(op === 'mul'){
+      // tabelline: almeno un fattore tra 1 e 10, l'altro tra 0 e 99
+      a = rnd(0, 99);
+      b = rnd(0, 10);
+      result = a * b;
+    } else if(op === 'div'){
+      // divisione esatta: genero divisore e quoziente, poi calcolo dividendo
+      b = rnd(1, 10);       // divisore tra 1 e 10
+      const q = rnd(0, 99); // quoziente
+      a = b * q;            // dividendo
+      result = q;
+    }
+    if(attempts > 200) break;
+  } while(false);
+
+  return { a, b, result };
+}
+
+function newCards(){
+  // Reset UI
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('result-input').value = '';
+  document.getElementById('result-input').className = 'result-input';
+  document.getElementById('card-a').className = 'num-card';
+  document.getElementById('card-b').className = 'num-card';
+
+  const pair = generatePair(currentOp);
+  numA = pair.a; numB = pair.b; correctResult = pair.result;
+
+  // Mostra numeri
+  const elA = document.getElementById('num-a');
+  const elB = document.getElementById('num-b');
+  elA.textContent = numA;
+  elB.textContent = numB;
+
+  const lenA = String(numA).length;
+  const lenB = String(numB).length;
+  elA.className = 'num-display'+(lenA>=4?' small':lenA===3?' medium':'');
+  elB.className = 'num-display'+(lenB>=4?' small':lenB===3?' medium':'');
+
+  // Focus sul campo risultato
+  setTimeout(()=>{ document.getElementById('result-input').focus(); }, 100);
+}
+
+// ══════════════════════════════════
+// VERIFICA
+// ══════════════════════════════════
+function checkResult(){
+  const val = parseInt(document.getElementById('result-input').value);
+  if(isNaN(val)){
+    document.getElementById('result-input').focus();
+    return;
+  }
+
+  const fb = document.getElementById('feedback-box');
+  const input = document.getElementById('result-input');
+
+  if(val === correctResult){
+    playSound('correct');
+    input.className = 'result-input correct-input';
+    document.getElementById('card-a').className = 'num-card correct-card';
+    document.getElementById('card-b').className = 'num-card correct-card';
+    fb.className = 'feedback-box correct';
+    document.getElementById('feedback-emoji').textContent = '⭐';
+    document.getElementById('feedback-text').textContent = 'BRAVISSIMA! ' + correctResult + ' È GIUSTO!';
+  } else {
+    playSound('wrong');
+    input.className = 'result-input wrong-input';
+    fb.className = 'feedback-box wrong';
+    document.getElementById('feedback-emoji').textContent = '❌';
+    document.getElementById('feedback-text').textContent = 'IL RISULTATO È ' + correctResult + '!';
+  }
+}
+
+// ══════════════════════════════════
+// AUDIO
+// ══════════════════════════════════
+function speak(text, onEnd){
+  if(!speechOK) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text.toLowerCase());
+  utter.lang = 'it-IT'; utter.rate = 0.82; utter.pitch = 1.05;
+  if(onEnd) utter.onend = onEnd;
+  window.speechSynthesis.speak(utter);
+}
+
+function speakNumber(which){
+  const n = which === 'a' ? numA : numB;
+  speak(numberToItalian(n));
+}
+
+function speakAll(){
+  const opWords = { add:'più', sub:'meno', mul:'per', div:'diviso' };
+  const text = numberToItalian(numA) + ' ' + opWords[currentOp] + ' ' + numberToItalian(numB);
+  speak(text);
+}
+
+// ══════════════════════════════════
+// SUONI
+// ══════════════════════════════════
+function playSound(type){
+  try {
+    const ctx = new(window.AudioContext||window.webkitAudioContext)();
+    if(type === 'correct'){
+      [523,784].forEach((freq,i)=>{
+        const osc=ctx.createOscillator(), gain=ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type='sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime+i*0.2);
+        gain.gain.setValueAtTime(0.5, ctx.currentTime+i*0.2);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+i*0.2+0.4);
+        osc.start(ctx.currentTime+i*0.2);
+        osc.stop(ctx.currentTime+i*0.2+0.45);
+      });
+    } else {
+      const osc=ctx.createOscillator(), gain=ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type='sawtooth';
+      osc.frequency.setValueAtTime(120, ctx.currentTime);
+      gain.gain.setValueAtTime(0.35, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.4);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime+0.4);
+    }
+  } catch(e){}
+}
+</script>
+</body>
+</html>
